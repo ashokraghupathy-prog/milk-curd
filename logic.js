@@ -191,7 +191,7 @@
 
   // Checks a backup file and rebuilds it from known fields only. Throws if it is not valid.
   function readBackup(text) {
-    var bad = function () { throw new Error('This is not a valid Milk & Curd backup file.'); };
+    var bad = function () { throw new Error('This is not a valid Mooshy Cow backup file.'); };
     var raw;
     try { raw = JSON.parse(text); } catch (e) { bad(); }
     if (!raw || raw.version !== 1 || !raw.settings || typeof raw.orders !== 'object' || !raw.orders || !Array.isArray(raw.payments)) bad();

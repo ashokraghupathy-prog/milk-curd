@@ -1,4 +1,4 @@
-# Milk & Curd
+# Mooshy Cow
 
 A small iPhone app for your daily milk and curd order. It prepares a WhatsApp message (you tap Send) and works out the monthly bill. Your data stays on your phone.
 
@@ -22,7 +22,7 @@ Note that on a free GitHub account, the code and the web address are public.
 1. Open the address in **Safari**.
 2. Tap the **Share** button (you may need to tap **•••** first).
 3. Scroll down and tap **Add to Home Screen**, then **Add**. If you see **Open as Web App**, leave it on.
-4. Open **Milk & Curd** from the Home Screen and enter your details.
+4. Open **Mooshy Cow** from the Home Screen and enter your details.
 
 Always use the Home Screen icon. It keeps its data separately from Safari.
 

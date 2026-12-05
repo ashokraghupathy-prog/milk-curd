@@ -1,6 +1,6 @@
 // Keeps a copy of the app on the phone so it works offline.
 // Change VERSION whenever any app file changes. Saved orders are not touched by updates.
-var VERSION = 'milk-curd-v1';
+var VERSION = 'milk-curd-v2';
 var FILES = ['./', 'index.html', 'styles.css', 'logic.js', 'app.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 

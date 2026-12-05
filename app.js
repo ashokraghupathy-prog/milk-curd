@@ -121,7 +121,7 @@
     }
 
     screen.innerHTML =
-      '<h1>Milk &amp; Curd</h1><p class="soft">' + esc(MC.longDate(now)) + '</p>' +
+      '<h1>Mooshy Cow</h1><p class="soft">' + esc(MC.longDate(now)) + '</p>' +
       (MC.backupDue(state, now) ? '<div class="notice">No backup for 30 days or more.<button id="gobackup">Back up now</button></div>' : '') +
       '<div class="choice" role="group" aria-label="Delivery day">' +
       '<button data-day="today" aria-pressed="' + (dayChoice === 'today') + '">Today</button>' +
@@ -437,7 +437,7 @@
   });
 
   load().then(function (s) { state = s; render(); }).catch(function () {
-    screen.innerHTML = '<h1>Milk &amp; Curd</h1><div class="notice">The app could not read its saved data. Close it and open it again. Private Browsing does not work.</div>';
+    screen.innerHTML = '<h1>Mooshy Cow</h1><div class="notice">The app could not read its saved data. Close it and open it again. Private Browsing does not work.</div>';
   });
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {
