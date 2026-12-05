@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billing tests</title>
+<style>body{font:16px/1.5 -apple-system,sans-serif;padding:16px}.ok{color:#2e6b2e}.no{color:#a12020;font-weight:600}</style>
+</head>
+<body>
+<h1 id="head">Running…</h1>
+<ul id="list"></ul>
+<script src="logic.js"></script>
+<script>
+(function () {
+  var passed = 0, failed = 0;
+  function test(name, fn) {
+    var li = document.createElement('li');
+    try { fn(); passed++; li.className = 'ok'; li.textContent = 'Pass: ' + name; }
+    catch (e) { failed++; li.className = 'no'; li.textContent = 'FAIL: ' + name + ' - ' + e.message; }
+    document.getElementById('list').appendChild(li);
+  }
+  function eq(a, b, what) {
+    if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((what || 'value') + ' was ' + JSON.stringify(a) + ', expected ' + JSON.stringify(b));
+  }
+  function fresh() {
+    var s = MC.emptyState();
+    s.settings = { supplier: 'Ravi', phone: '+911234567890', milkPrice: 3500, curdPrice: 6000, curdGrams: 450, currency: '₹', usualMilk: 1 };
+    s.firstUse = '2026-12-01';
+    return s;
+  }
+  function example() {
+    var s = fresh();
+    for (var d = 1; d <= 10; d++) if (d !== 3) MC.placeOrder(s, '2026-12-' + MC.pad(d), { milk: 1, curd: d === 5 ? 1 : 0 });
+    return s;
+  }
+
+  test('worked example: 9 milk packs, 4.5 L, 1 curd, bill 375', function () {
+    var t = MC.monthSummary(example(), '2026-12', '2026-12-10');
+    eq([t.milk, t.litres, t.curd, t.kg, t.bill], [9, 4.5, 1, 0.45, 37500]);
+    eq(MC.daysWithoutOrder(example(), '2026-12', '2026-12-10'), ['2026-12-03']);
+  });
+  test('a day with no order costs nothing', function () {
+    eq(MC.monthSummary(fresh(), '2026-12', '2026-12-20').bill, 0);
+  });
+  test('future order is not billed until its date', function () {
+    var s = fresh();
+    MC.placeOrder(s, '2026-12-06', { milk: 1, curd: 0 });
+    eq(MC.monthSummary(s, '2026-12', '2026-12-05').bill, 0);
+    eq(MC.monthSummary(s, '2026-12', '2026-12-06').bill, 3500);
+  });
+  test('replacing an order does not add a second one', function () {
+    var s = fresh();
+    MC.placeOrder(s, '2026-12-05', { milk: 1, curd: 0 });
+    MC.placeOrder(s, '2026-12-05', { milk: 2, curd: 1 });
+    eq(MC.monthSummary(s, '2026-12', '2026-12-05').bill, 13000);
+  });
+  test('"didn\'t send" restores the earlier order, then removes it', function () {
+    var s = fresh();
+    MC.placeOrder(s, '2026-12-05', { milk: 1, curd: 0 });
+    MC.placeOrder(s, '2026-12-05', { milk: 2, curd: 0 });
+    MC.undoOrder(s, '2026-12-05');
+    eq(s.orders['2026-12-05'].milk, 1);
+    MC.undoOrder(s, '2026-12-05');
+    eq(s.orders['2026-12-05'], undefined);
+  });
+  test('cancelling removes the charge', function () {
+    var s = example();
+    MC.removeOrder(s, '2026-12-05');
+    eq(MC.monthSummary(s, '2026-12', '2026-12-10').bill, 28000);
+  });
+  test('tomorrow order across a month and year boundary', function () {
+    var s = fresh();
+    var next = MC.addDays('2026-12-31', 1);
+    eq(next, '2027-01-01');
+    MC.placeOrder(s, next, { milk: 1, curd: 0 });
+    eq(MC.monthSummary(s, '2026-12', '2027-01-01').bill, 0);
+    eq(MC.monthSummary(s, '2027-01', '2027-01-01').bill, 3500);
+  });
+  test('price change never alters earlier orders, including replaced ones', function () {
+    var s = fresh();
+    MC.placeOrder(s, '2026-12-01', { milk: 1, curd: 0 });
+    s.settings.milkPrice = 4000;
+    MC.placeOrder(s, '2026-12-02', { milk: 1, curd: 0 });
+    MC.placeOrder(s, '2026-12-01', { milk: 2, curd: 0 });
+    eq(MC.monthSummary(s, '2026-12', '2026-12-02').bill, 11000);
+  });
+  test('part payment, carried balance and credit', function () {
+    var s = fresh();
+    MC.placeOrder(s, '2026-11-10', { milk: 2, curd: 0 });
+    MC.placeOrder(s, '2026-12-02', { milk: 1, curd: 0 });
+    s.payments.push({ id: '1', month: '2026-11', date: '2026-12-01', amount: 5000 });
+    var t = MC.monthSummary(s, '2026-12', '2026-12-05');
+    eq([t.previous, t.bill, t.paid, t.balance], [2000, 3500, 0, 5500]);
+    s.payments.push({ id: '2', month: '2026-12', date: '2026-12-05', amount: 6000 });
+    eq(MC.monthSummary(s, '2026-12', '2026-12-05').balance, -500);
+    eq(MC.monthSummary(s, '2027-01', '2027-01-02').previous, -500);
+  });
+  test('mark fully paid never pays an old month twice', function () {
+    var s = fresh();
+    MC.placeOrder(s, '2026-11-10', { milk: 2, curd: 0 });
+    eq(MC.amountToSettle(s, '2026-11', '2026-12-05'), 7000);
+    s.payments.push({ id: '1', month: '2026-12', date: '2026-12-05', amount: 7000 });
+    eq(MC.amountToSettle(s, '2026-11', '2026-12-05'), 0);
+  });
+  test('uses the local date, not UTC', function () {
+    eq(MC.dateKey(new Date(2026, 11, 5, 0, 5)), '2026-12-05');
+    eq(MC.dateKey(new Date(2026, 11, 5, 23, 55)), '2026-12-05');
+  });
+  test('money and phone input', function () {
+    eq([MC.parseMoney('35'), MC.parseMoney('35.5'), MC.parseMoney('abc'), MC.parseMoney('-2')], [3500, 3550, null, null]);
+    eq(MC.money(3550, '₹'), '₹35.50');
+    eq([MC.parsePhone('+91 12345-67890'), MC.parsePhone('1234567890')], ['+911234567890', null]);
+  });
+  test('WhatsApp message and link', function () {
+    var s = fresh();
+    var text = MC.message('new', s.settings, '2026-12-05', { milk: 1, curd: 1 }, '2026-12-05');
+    eq(text, 'Hello Ravi, my order for today, Saturday 5 December: 1 x 500 ml full cream milk and 1 x curd (450 g). Thank you.');
+    eq(MC.whatsappUrl(s.settings.phone, 'a b&c'), 'https://wa.me/911234567890?text=a%20b%26c');
+  });
+  test('backup then restore gives the same totals', function () {
+    var s = example();
+    s.payments.push({ id: '1', month: '2026-12', date: '2026-12-09', amount: 10000 });
+    var r = MC.readBackup(JSON.stringify(s));
+    eq(MC.monthSummary(r, '2026-12', '2026-12-10'), MC.monthSummary(s, '2026-12', '2026-12-10'));
+  });
+  test('damaged backup is rejected', function () {
+    ['nonsense', '{}', JSON.stringify(Object.assign(fresh(), { orders: { '2026-12-01': { milk: -1 } } }))].forEach(function (text) {
+      var threw = false;
+      try { MC.readBackup(text); } catch (e) { threw = true; }
+      eq(threw, true, 'rejected');
+    });
+  });
+  test('backup reminder after 30 days', function () {
+    var s = example();
+    eq([MC.backupDue(s, '2026-12-30'), MC.backupDue(s, '2026-12-31')], [false, true]);
+  });
+  test('bill summary and CSV', function () {
+    var text = MC.billText(example(), '2026-12', '2026-12-10');
+    eq(text.indexOf('Month bill: ₹375') > 0 && text.indexOf('Dates with no order: 3') > 0, true);
+    eq(MC.csv(example(), '2026-12', '2026-12-10').trim().split('\r\n').length, 11);
+  });
+
+  document.getElementById('head').textContent = failed ? failed + ' failed, ' + passed + ' passed' : 'All ' + passed + ' tests passed';
+  document.title = document.getElementById('head').textContent;
+})();
+</script>
+</body>
+</html>
