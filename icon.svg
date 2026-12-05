@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#A84B29"/>
+  <!-- horns -->
+  <path d="M170 150 C132 132 126 96 142 70 C150 102 176 112 206 120 Z" fill="#F6E2B8"/>
+  <path d="M342 150 C380 132 386 96 370 70 C362 102 336 112 306 120 Z" fill="#F6E2B8"/>
+  <!-- ears -->
+  <ellipse cx="103" cy="206" rx="70" ry="40" transform="rotate(22 103 206)" fill="#4A2F1D"/>
+  <ellipse cx="409" cy="206" rx="70" ry="40" transform="rotate(-22 409 206)" fill="#FFF8F0"/>
+  <ellipse cx="103" cy="208" rx="40" ry="19" transform="rotate(22 103 208)" fill="#F2A9A0"/>
+  <ellipse cx="409" cy="208" rx="40" ry="19" transform="rotate(-22 409 208)" fill="#F2A9A0"/>
+  <!-- head -->
+  <defs><path id="head" d="M256 108 C354 108 394 176 388 262 C384 330 392 440 256 440 C120 440 128 330 124 262 C118 176 158 108 256 108 Z"/></defs>
+  <clipPath id="clip"><use href="#head"/></clipPath>
+  <use href="#head" fill="#FFF8F0"/>
+  <path clip-path="url(#clip)" d="M100 90 L236 90 C246 150 222 178 230 214 C238 262 186 292 100 270 Z" fill="#4A2F1D"/>
+  <!-- tuft -->
+  <path d="M222 118 C226 92 248 88 256 106 C264 86 292 92 290 118 C272 134 240 134 222 118 Z" fill="#FFF8F0"/>
+  <!-- eyes -->
+  <ellipse cx="196" cy="236" rx="27" ry="31" fill="#FFF8F0"/>
+  <ellipse cx="198" cy="239" rx="19" ry="23" fill="#2A180D"/>
+  <ellipse cx="316" cy="239" rx="19" ry="23" fill="#2A180D"/>
+  <circle cx="205" cy="230" r="7" fill="#FFFFFF"/>
+  <circle cx="323" cy="230" r="7" fill="#FFFFFF"/>
+  <!-- muzzle -->
+  <ellipse cx="256" cy="368" rx="118" ry="80" fill="#F2A9A0"/>
+  <ellipse cx="214" cy="352" rx="14" ry="19" fill="#8C3C1F"/>
+  <ellipse cx="298" cy="352" rx="14" ry="19" fill="#8C3C1F"/>
+  <path d="M218 397 Q256 428 294 397" fill="none" stroke="#8C3C1F" stroke-width="11" stroke-linecap="round"/>
+</svg>
